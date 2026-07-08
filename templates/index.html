@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sophos IP Manager</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.0/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <style>
+        body { 
+            font-family: 'Vazirmatn', sans-serif; 
+            margin: 0;
+            padding: 0;
+            /* Full screen background image */
+            background: url('/static/sophos-firewall-v22_cfb437.avif') no-repeat center center fixed; 
+            background-size: cover;
+            color: #ffffff; 
+        }
+        /* Dark overlay for readability */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 25, 47, 0.85);
+            z-index: -1;
+        }
+        .container { 
+            max-width: 650px; 
+            margin: 50px auto; 
+            background: rgba(23, 42, 69, 0.95); 
+            padding: 40px; 
+            border-radius: 12px; 
+            border: 1px solid #64ffda; 
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+        h2, h3 { color: #64ffda; text-align: center; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; }
+        input[type="text"], input[type="file"], textarea {
+            width: 100%; 
+            padding: 10px; 
+            border-radius: 6px;
+            border: 1px solid #233554;
+            background: #0a192f;
+            color: #fff;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        textarea { resize: vertical; min-height: 80px; }
+        .btn { 
+            background: rgba(100, 255, 218, 0.1); 
+            border: 2px solid #64ffda; 
+            color: #64ffda; 
+            padding: 12px 24px; 
+            border-radius: 6px;
+            cursor: pointer; 
+            font-weight: bold;
+            font-size: 16px;
+            width: 100%;
+            transition: all 0.3s;
+            text-align: center;
+            display: inline-block;
+            text-decoration: none;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+        }
+        .btn:hover { background: rgba(100, 255, 218, 0.2); }
+        .btn-secondary {
+            border-color: #8892b0;
+            color: #8892b0;
+            background: transparent;
+        }
+        .btn-secondary:hover { background: rgba(136, 146, 176, 0.1); }
+        .ip-box { 
+            background: #0a192f; 
+            padding: 15px; 
+            border: 1px solid #233554; 
+            border-radius: 6px;
+            margin: 15px 0; 
+            max-height: 250px; 
+            overflow-y: auto; 
+            font-family: monospace;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+        .alert { padding: 15px; border-radius: 6px; margin-bottom: 20px; }
+        .alert-success { background: rgba(100, 255, 218, 0.2); border: 1px solid #64ffda; }
+        .alert-error { background: rgba(255, 107, 107, 0.2); border: 1px solid #ff6b6b; color: #ff6b6b; }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="container">
+        
+        {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+        
+        {% if msg %}
+            <div class="alert alert-success">{{ msg }}</div>
+        {% endif %}
+
+        {% if step == 'upload' %}
+            <h2>Sophos IP Manager</h2>
+            <form action="/upload" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Object Name</label>
+                    <input type="text" name="name" value="automation_Block_IPs" required>
+                </div>
+                <div class="form-group">
+                    <label>Description (Optional)</label>
+                    <textarea name="description" placeholder="Enter new description to append..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>CSV File</label>
+                    <input type="file" name="file" accept=".csv" required>
+                </div>
+                <button type="submit" class="btn">Analyze & Process</button>
+            </form>
+        {% endif %}
+
+        {% if step == 'confirm' %}
+            <h3>Confirmation Required</h3>
+            <p><strong>Object:</strong> {{ object_name }}</p>
+            {% if existing_desc %}
+                <p><strong>Current Description:</strong> {{ existing_desc }}</p>
+            {% endif %}
+            <p><strong>Existing IPs Found:</strong> {{ existing_ips_count }}</p>
+            
+            <form action="/finalize" method="post">
+                <input type="hidden" name="name" value="{{ object_name }}">
+                <input type="hidden" name="new_ips" value="{{ new_ips }}">
+                <input type="hidden" name="existing_ips" value="{{ existing_ips }}">
+                <input type="hidden" name="existing_desc" value="{{ existing_desc }}">
+                <input type="hidden" name="new_desc" value="{{ new_desc }}">
+                <input type="hidden" name="object_exists" value="{{ object_exists }}">
+                
+                <button type="submit" class="btn">Append & Save to Firewall</button>
+                <a href="/" class="btn btn-secondary">Cancel & Go Back</a>
+            </form>
+        {% endif %}
+
+        {% if step == 'result' %}
+            <h3>Operation Successful</h3>
+            <p><strong>Object:</strong> {{ object_name }}</p>
+            <p><strong>Final Description:</strong> {{ final_desc }}</p>
+            <p><strong>Total IPs:</strong> {{ all_ips|length }}</p>
+            
+            <div class="ip-box">
+                {{ all_ips | join(', ') }}
+            </div>
+            <a href="/" class="btn btn-secondary">Back to Main Page</a>
+        {% endif %}
+
+    </div>
+</body>
+</html>
