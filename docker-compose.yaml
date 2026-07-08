@@ -1,0 +1,29 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: SophosAutomation
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    volumes:
+      - ./certs:/app/certs
+      - app_logs:/app/logs
+
+    ports:
+      - "80:80"
+      - "443:443"
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  app_logs:
+    driver: local
