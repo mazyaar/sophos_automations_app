@@ -67,7 +67,7 @@ sophos_automations_app/
 ### 1. Clone and configure
 
 ```bash
-git clone https://github.com/<your-username>/sophos_automations_app.git
+git clone https://github.com/mazyaar/sophos_automations_app.git
 cd sophos_automations_app
 cp .env.example .env
 ```
