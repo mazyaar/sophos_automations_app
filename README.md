@@ -69,7 +69,7 @@ sophos_automations_app/
 ```bash
 git clone https://github.com/mazyaar/sophos_automations_app.git
 cd sophos_automations_app
-cp .env.example .env
+touch .env
 ```
 
 Edit `.env` with your real values:
