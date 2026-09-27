@@ -75,7 +75,7 @@ touch .env
 Edit `.env` with your real values:
 
 ```env
-SOPHOS_IP=192.168.10.3
+SOPHOS_IP=Sophos_IP
 SOPHOS_PORT=4444
 SOPHOS_USER=your_api_user
 SOPHOS_PASS=your_api_password
